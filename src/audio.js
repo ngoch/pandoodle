@@ -16,7 +16,7 @@ let ctx
 export function beep(kind) {
   try {
     ctx = ctx || new (window.AudioContext || window.webkitAudioContext)()
-    const notes = kind === 'win' ? [523, 659, 784, 1047] : kind === 'tap' ? [440] : [330, 262]
+    const notes = kind === 'win' ? [523, 659, 784, 1047] : kind === 'tap' ? [440] : kind === 'pop' ? [1100, 1650] : kind === 'boing' ? [262, 392, 523] : [330, 262]
     notes.forEach((f, i) => {
       const o = ctx.createOscillator(), g = ctx.createGain()
       o.type = 'triangle'; o.frequency.value = f

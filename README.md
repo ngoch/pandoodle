@@ -1,10 +1,14 @@
 # Pandoodle 🐼
 
-Chinese for Georgian kids aged 4–6, in a hand-drawn doodle style. Live at https://pandoodle.vercel.app
+A just-for-fun play app for 4-year-olds, in a hand-drawn doodle style. Live at https://pandoodle.vercel.app
 
-- Adventure path: 8 topics × 4 steps (listen, find it, memory pairs, balloons)
-- Sticker book rewards, parents' progress page behind a grown-up check
-- Chinese and Georgian voice clips pre-recorded in `public/audio` (made with `scripts/gen.py`)
-- No accounts: progress is stored only on the child's device
+Panda's house has four rooms. Nothing can be lost, and every tap makes something happen:
+- 🍎 Kitchen: drag the food the panda asks for into its mouth
+- 🐰 Garden: tap trees and flowers to find hiding animals
+- 🎨 Colors: pick a paint, color balloons, send them flying
+- 🫧 Bath: pop bubbles to fill up the duck row
+
+The panda speaks Georgian, explains what to do in each room, and reminds the child after 10 quiet seconds (🔊 repeats it).
+Voice clips live in `public/audio` (made with `scripts/gen.py`). No accounts: playtime is stored only on the device.
 
 Every push to `main` publishes to the live site automatically.
