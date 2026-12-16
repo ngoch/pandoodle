@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
-import { play, stopSay, beep } from './audio.js'
+import { play, stopSay, beep, preloadAll } from './audio.js'
 import { useProgress } from './store.js'
 
 const shuffle = a => [...a].sort(() => Math.random() - 0.5)
@@ -402,6 +402,7 @@ function Parents({ go, prog }) {
 export default function App() {
   const [view, setView] = useState('home')
   const prog = useProgress()
+  useEffect(() => { preloadAll() }, [])
   useEffect(() => {
     const id = setInterval(() => { if (document.visibilityState === 'visible') prog.tick() }, 60000)
     return () => clearInterval(id)
