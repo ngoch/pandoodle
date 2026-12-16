@@ -1,6 +1,6 @@
 // Voice lines with more than one recording: a random one is picked each time.
-const VARIANTS = {"want-0": 2, "want-1": 2, "want-2": 2, "want-3": 2, "want-4": 2, "want-5": 2, "yum": 3, "no": 3, "wow": 3, "haha": 2, "pretty": 2, "bye": 2}
-const NAMES = ["hello", "how-home", "intro-kitchen", "how-kitchen", "want-0", "want-1", "want-2", "want-3", "want-4", "want-5", "yum", "no", "wow", "haha", "intro-garden", "how-garden", "garden-again", "animal-0", "animal-1", "animal-2", "animal-3", "animal-4", "animal-5", "intro-paint", "how-paint-pick", "how-paint-tap", "how-paint-fly", "pretty", "bye", "intro-bubbles", "how-bubbles"]
+const VARIANTS = {"want-0": 2, "want-1": 2, "want-2": 2, "want-3": 2, "want-4": 2, "want-5": 2, "yum": 3, "no": 3, "wow": 3, "haha": 2, "pretty": 2, "bye": 2, "sticker-new": 2, "sticker-got": 2}
+const NAMES = ["hello", "how-home", "intro-kitchen", "how-kitchen", "want-0", "want-1", "want-2", "want-3", "want-4", "want-5", "yum", "no", "wow", "haha", "intro-garden", "how-garden", "garden-again", "animal-0", "animal-1", "animal-2", "animal-3", "animal-4", "animal-5", "intro-paint", "how-paint-pick", "how-paint-tap", "how-paint-fly", "pretty", "bye", "intro-bubbles", "how-bubbles", "sticker-new", "sticker-got", "album", "album-empty"]
 const cache = {}
 const lastPick = {}
 const fileFor = name => {

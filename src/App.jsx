@@ -7,6 +7,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms))
 const FOOD = ['🍎','💧','🥛','🍞','🍌','🥚'].map((pic, i) => ({ pic, key: 'food' + i, voice: 'want-' + i }))
 const ANIMALS = ['🐱','🐶','🐟','🐦','🐰','🐼'].map((pic, i) => ({ pic, key: 'animal' + i, voice: 'animal-' + i }))
 const PAINTS = ['#ff5a4e','#3d8bff','#3fca5a','#ffd23f'].map((hex, i) => ({ hex, key: 'paint' + i }))
+const STICKERS = ['🦄','🚀','🐲','🍩','🌈','🦖','🎸','🐙','🍉','🦋','🏰','🎠','🐳','🍭','🌻','🦁','🚂','🎪','🐧','🍓','⛄','🦊','🎡','🐢','🍦','🌵','🦒','🎈','🐝','🍕','🪐','👑']
+let rewardOpen = false
 const ROOMS = [
   { id: 'kitchen', icon: '🍎', color: '#ff9a8b', ka: 'სამზარეულო' },
   { id: 'garden', icon: '🐰', color: '#8fe3b0', ka: 'ბაღი' },
@@ -58,7 +60,7 @@ function useIdle(hint) {
   hintRef.current = hint
   useEffect(() => {
     const id = setInterval(() => {
-      if (hintRef.current && Date.now() - last.current > 10000) { last.current = Date.now(); play(hintRef.current) }
+      if (!rewardOpen && hintRef.current && Date.now() - last.current > 10000) { last.current = Date.now(); play(hintRef.current) }
     }, 1000)
     return () => clearInterval(id)
   }, [])
@@ -76,7 +78,7 @@ function Room({ room, go, hint, children }) {
 }
 
 /* ---------------- home: panda's house ---------------- */
-function Home({ go }) {
+function Home({ go, stickers }) {
   const [mood, setMood] = useState('happy')
   const touch = useIdle('how-home')
   const tickle = async () => { setMood('laugh'); beep('boing'); await play('haha'); setMood('happy') }
@@ -90,7 +92,7 @@ function Home({ go }) {
         <div className="roof" />
         <div className="hello">
           <button className="bubble" onClick={async () => { await play('hello'); play('how-home') }}>👋 🔊</button>
-          <Panda size={170} mood={mood} className={mood === 'laugh' ? 'jump' : 'bob'} onTap={tickle} />
+          <Panda size={140} mood={mood} className={mood === 'laugh' ? 'jump' : 'bob'} onTap={tickle} />
         </div>
         <div className="doors">
           {ROOMS.map((r, i) => (
@@ -100,6 +102,9 @@ function Home({ go }) {
             </button>
           ))}
         </div>
+        <button className="album-btn" onClick={() => { beep('tap'); go('stickers') }} aria-label="სტიკერების წიგნი">
+          <span>📒</span><b>{stickers.slice(-4).join('') || '🎁'}</b><em>{stickers.length}/{STICKERS.length}</em>
+        </button>
       </div>
     </main>
   )
@@ -132,7 +137,7 @@ function Food({ item, onDrop, targetRef, shake }) {
   )
 }
 
-function Kitchen({ go }) {
+function Kitchen({ go, reward }) {
   const [want, setWant] = useState(null)
   const [tray, setTray] = useState([])
   const [mood, setMood] = useState('happy')
@@ -164,7 +169,7 @@ function Kitchen({ go }) {
       setTray(t => t.filter(x => x !== f))
       await play('yum')
       const n = fed + 1; setFed(n)
-      if (n % 5 === 0) { setParty(true); setMood('laugh'); await play('wow'); await wait(1600); setParty(false) }
+      if (n % 5 === 0) { setParty(true); setMood('laugh'); await play('wow'); await wait(700); setParty(false); await reward() }
       if (alive.current) ask(f)
     } else {
       setMood('no'); setShake(f.key); beep('lose')
@@ -201,7 +206,7 @@ function Kitchen({ go }) {
 
 /* ---------------- garden: hide & seek ---------------- */
 const HIDES = ['🌳', '🌲', '🌷', '🪨', '🌻', '🍄']
-function Garden({ go }) {
+function Garden({ go, reward }) {
   const [round, setRound] = useState(0)
   const spots = useMemo(() => { const h = shuffle(HIDES); return shuffle(ANIMALS).map((a, i) => ({ a, hide: h[i] })) }, [round])
   const [found, setFound] = useState([])
@@ -222,9 +227,12 @@ function Garden({ go }) {
   useEffect(() => {
     if (!done) return
     setMood('laugh')
-    const t1 = setTimeout(async () => { await play('wow'); play('garden-again') }, 1400)
-    const t2 = setTimeout(() => { setFound([]); setMood('happy'); setRound(r => r + 1) }, 6000)
-    return () => { clearTimeout(t1); clearTimeout(t2) }
+    let alive = true
+    const t1 = setTimeout(async () => {
+      await play('wow'); await reward()
+      if (alive) { setFound([]); setMood('happy'); setRound(r => r + 1) }
+    }, 1400)
+    return () => { alive = false; clearTimeout(t1) }
   }, [done])
 
   const tap = async i => {
@@ -270,7 +278,7 @@ function Balloon({ color, flying, onTap }) {
     </button>
   )
 }
-function Paint({ go }) {
+function Paint({ go, reward }) {
   const [brush, setBrush] = useState(null)
   const [balloons, setBalloons] = useState([null, null, null])
   const [flying, setFlying] = useState([])
@@ -278,6 +286,7 @@ function Paint({ go }) {
   const [mood, setMood] = useState('happy')
   useEffect(() => { const t = setTimeout(async () => { await play('intro-paint'); play('how-paint-pick') }, 300); return () => { clearTimeout(t); stopSay() } }, [])
 
+  const flown = useRef(0)
   const told = useRef({})
   const once = k => { if (told.current[k]) return false; told.current[k] = true; return true }
   const pick = c => { setBrush(c); beep('tap'); if (once('tap')) play('how-paint-tap') }
@@ -291,7 +300,9 @@ function Paint({ go }) {
       setMood('laugh'); setTimeout(() => setMood('happy'), 900)
     } else {
       setFlying(f => [...f, i]); beep('boing'); play('bye')
-      setTimeout(() => { setBalloons(bs => bs.map((x, j) => (j === i ? null : x))); setFlying(f => f.filter(j => j !== i)) }, 1700)
+      flown.current++
+      const win = flown.current % 3 === 0
+      setTimeout(() => { setBalloons(bs => bs.map((x, j) => (j === i ? null : x))); setFlying(f => f.filter(j => j !== i)); if (win) reward() }, 1700)
     }
   }
   return (
@@ -314,7 +325,7 @@ function Paint({ go }) {
 }
 
 /* ---------------- bath: pop & count ---------------- */
-function Bubbles({ go }) {
+function Bubbles({ go, reward }) {
   const [bubbles, setBubbles] = useState([])
   const [count, setCount] = useState(0)
   const [party, setParty] = useState(false)
@@ -344,7 +355,7 @@ function Bubbles({ go }) {
     countRef.current = n; setCount(n)
     if (n === 10) {
       partyRef.current = true; setParty(true)
-      await play('wow'); await wait(2200)
+      await play('wow'); await wait(600); setParty(false); await reward()
       countRef.current = 0; setCount(0); partyRef.current = false; setParty(false)
     }
   }
@@ -365,6 +376,54 @@ function Bubbles({ go }) {
       </div>
       {party && <Confetti />}
     </Room>
+  )
+}
+
+/* ---------------- stickers ---------------- */
+function StickerGift({ sticker, onCollect }) {
+  const [got, setGot] = useState(false)
+  useEffect(() => {
+    play('sticker-new')
+    const id = setInterval(() => play('sticker-new'), 9000)
+    return () => clearInterval(id)
+  }, [])
+  const take = async () => {
+    if (got) return
+    setGot(true); beep('win')
+    await play('sticker-got')
+    onCollect()
+  }
+  return (
+    <div className="gift" onClick={take}>
+      <div className="rays" />
+      <button className={'newsticker' + (got ? ' collect' : '')} aria-label="სტიკერი">
+        <span>{sticker}</span><small>ახალი სტიკერი!</small>
+      </button>
+      {!got && <div className="tapme">👆</div>}
+      <Confetti />
+    </div>
+  )
+}
+function Album({ go, stickers }) {
+  const [hop, setHop] = useState(null)
+  useEffect(() => { const t = setTimeout(() => play(stickers.length ? 'album' : 'album-empty'), 300); return () => { clearTimeout(t); stopSay() } }, [])
+  return (
+    <main className="album-page">
+      <button className="home-btn" aria-label="სახლი" onClick={() => { stopSay(); beep('tap'); go('home') }}>🏠</button>
+      <h1 className="album-title">📒 {stickers.length}/{STICKERS.length}</h1>
+      <div className="album">
+        {STICKERS.map((s, i) => {
+          const has = stickers.includes(s)
+          return (
+            <button key={s} className={'slot' + (has ? ' has' : '') + (hop === s ? ' pop' : '')} style={{ '--r': ((i * 37) % 11 - 5) + 'deg' }}
+              aria-label={has ? 'სტიკერი' : 'ცარიელი'}
+              onClick={() => { if (!has) return; beep('boing'); setHop(s); setTimeout(() => setHop(null), 500) }}>
+              {has ? s : '?'}
+            </button>
+          )
+        })}
+      </div>
+    </main>
   )
 }
 
@@ -408,15 +467,32 @@ export default function App() {
     return () => clearInterval(id)
   }, [])
   useEffect(() => { window.scrollTo(0, 0) }, [view])
-  const props = { go: setView }
+  const [gift, setGift] = useState(null)
+  const pRef = useRef(prog.p)
+  pRef.current = prog.p
+  const reward = () => new Promise(resolve => {
+    const have = pRef.current.stickers || []
+    const missing = STICKERS.filter(s => !have.includes(s))
+    const pool = missing.length ? missing : STICKERS
+    rewardOpen = true
+    setGift({ sticker: pool[Math.floor(Math.random() * pool.length)], resolve })
+  })
+  const collect = () => {
+    if (!(pRef.current.stickers || []).includes(gift.sticker)) prog.addSticker(gift.sticker)
+    rewardOpen = false
+    gift.resolve(); setGift(null)
+  }
+  const props = { go: setView, reward }
   return (
     <div className="app">
-      {view === 'home' && <Home go={setView} />}
+      {view === 'home' && <Home go={setView} stickers={prog.p.stickers || []} />}
+      {view === 'stickers' && <Album go={setView} stickers={prog.p.stickers || []} />}
       {view === 'kitchen' && <Kitchen {...props} />}
       {view === 'garden' && <Garden {...props} />}
       {view === 'paint' && <Paint {...props} />}
       {view === 'bubbles' && <Bubbles {...props} />}
       {view === 'parents' && <Parents go={setView} prog={prog} />}
+      {gift && <StickerGift key={gift.sticker} sticker={gift.sticker} onCollect={collect} />}
     </div>
   )
 }

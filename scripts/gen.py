@@ -2,9 +2,10 @@
 # then trims silence and evens out loudness with ffmpeg. Variants are saved as name, name-v1, name-v2...
 import json, asyncio, subprocess, tempfile, os, sys, edge_tts
 VOICE, RATE, PITCH = 'ka-GE-EkaNeural', '-6%', '+22Hz'
-lines = json.load(open(sys.argv[1] if len(sys.argv) > 1 else 'scripts/voices.json'))
+lines = json.load(open('scripts/voices.json'))  # add --all to re-record everything
 tmp = tempfile.mkdtemp()
 async def one(sem, name, text):
+    if '--all' not in sys.argv and os.path.exists(f'public/audio/{name}.mp3'): return
     async with sem:
         raw = os.path.join(tmp, name + '.mp3')
         for _ in range(3):

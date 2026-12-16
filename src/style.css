@@ -24,14 +24,14 @@ svg.panda[role=button]{cursor:pointer}
 .logo small{font-size:18px;font-family:"KaiTi","Kaiti SC",serif;letter-spacing:0;text-shadow:none}
 .grown{font-size:22px;width:46px;height:46px;border:3px dashed #b9a57a;border-radius:16px;opacity:.7}
 .house{flex:1;display:flex;flex-direction:column;align-items:center;margin-top:14px;position:relative;background:#fffaf0;border:5px solid var(--ink);
- border-radius:12px 16px 26px 22px;box-shadow:6px 7px 0 var(--ink);padding:18px 14px 16px;margin-top:70px}
+ border-radius:12px 16px 26px 22px;box-shadow:6px 7px 0 var(--ink);padding:12px 14px 14px;margin-top:70px}
 .roof{position:absolute;top:-64px;left:-14px;right:-14px;height:64px;background:#ff7b6b;border:5px solid var(--ink);
  clip-path:polygon(50% 0,100% 100%,0 100%);}
 .roof::after{content:"";position:absolute}
 .hello{display:flex;align-items:flex-end;gap:6px;margin-top:-10px}
-.hello .bubble{margin-bottom:120px}
+.hello .bubble{margin-bottom:100px}
 .doors{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%;margin-top:14px}
-.door{min-height:min(26vh,190px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+.door{min-height:min(19vh,180px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
  border:5px solid var(--ink);border-radius:46% 46% 18px 18px/34% 34% 18px 18px;box-shadow:5px 6px 0 var(--ink);transform:rotate(var(--r));transition:transform .12s}
 .door span{font-size:clamp(58px,15vw,90px);line-height:1}
 .door small{font-size:14px;opacity:.75}
@@ -145,3 +145,24 @@ svg.panda[role=button]{cursor:pointer}
 .confetti span{position:absolute;top:-40px;left:calc(var(--i)*10% + 2%);font-size:40px;animation:fall 1.8s ease-in forwards;animation-delay:calc(var(--i)*70ms)}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.bob,.jump,.sun,.think,.pballoon{animation:none!important}}
+
+/* stickers */
+.album-btn{display:flex;align-items:center;gap:10px;width:100%;margin-top:14px;padding:6px 14px;background:#ffd23f;border:5px solid var(--ink);border-radius:22px 28px 20px 26px;box-shadow:5px 6px 0 var(--ink)}
+.album-btn:active{transform:translate(4px,5px);box-shadow:1px 1px 0 var(--ink)}
+.album-btn span{font-size:46px}.album-btn b{flex:1;font-size:30px;text-align:left;white-space:nowrap;overflow:hidden}.album-btn em{font-style:normal;font-size:18px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:2px 10px}
+.gift{position:fixed;inset:0;z-index:60;background:rgba(43,33,24,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;overflow:hidden}
+.rays{position:absolute;width:160vmax;height:160vmax;background:repeating-conic-gradient(rgba(255,210,63,.45) 0 10deg,transparent 10deg 20deg);animation:spin 14s linear infinite}
+.newsticker{position:relative;display:flex;flex-direction:column;align-items:center;background:#fff;border:5px dashed var(--ink);border-radius:30px;padding:18px 34px;transform:rotate(-4deg);animation:starpop .7s cubic-bezier(.3,1.6,.5,1) backwards;box-shadow:6px 8px 0 var(--ink)}
+.newsticker span{font-size:clamp(110px,32vw,170px);line-height:1.1;animation:float 2s ease-in-out infinite}
+.newsticker small{font-size:20px}
+.newsticker.collect{animation:collect 1s ease-in forwards}
+@keyframes starpop{0%{transform:scale(0) rotate(-90deg)}70%{transform:scale(1.15) rotate(6deg)}}
+@keyframes collect{30%{transform:scale(1.2) rotate(8deg)}100%{transform:translateY(-70vh) scale(.15) rotate(360deg);opacity:.3}}
+.tapme{position:relative;font-size:60px;margin-top:18px;animation:tap 1s ease-in-out infinite}
+@keyframes tap{50%{transform:translateY(-14px) scale(1.1)}}
+.album-page{min-height:100dvh;padding:86px 14px 30px;background:#fff4d6}
+.album-title{margin:0 0 14px;text-align:center;font-size:30px}
+.album{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;background:#fff;border:5px solid var(--ink);border-radius:26px;padding:16px;box-shadow:6px 7px 0 var(--ink);max-width:640px;margin:0 auto}
+.slot{aspect-ratio:1;border:3px dashed #cbb98a;border-radius:18px;font-size:26px;color:#cbb98a;display:flex;align-items:center;justify-content:center}
+.slot.has{border:3.5px solid var(--ink);background:#fff8e1;font-size:clamp(32px,10vw,54px);color:inherit;transform:rotate(var(--r));box-shadow:2px 3px 0 var(--ink)}
+@media (min-width:700px){.album{grid-template-columns:repeat(6,1fr)}}
